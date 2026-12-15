@@ -1,6 +1,6 @@
 {
   "name": "ergo-aso",
-  "version": "0.1.0",
+  "version": "2.0.1",
   "description": "Full-funnel App Store Optimization for Codex — keyword research, 50-locale metadata, localized screenshots, worldwide pricing, in-app localization, and a verified submission checklist. Bring your own App Store Connect key.",
   "author": {
     "name": "Tudor Iustin",
@@ -20,7 +20,7 @@
   "interface": {
     "displayName": "Ergo ASO",
     "shortDescription": "Full-funnel App Store Optimization",
-    "longDescription": "Take an iOS app from ready-to-submit to a fully optimized, fully localized App Store presence: keyword research, metadata in up to 50 locales, localized screenshots, worldwide pricing, in-app string localization, and a verified submission checklist.",
+    "longDescription": "A local-first ASO workbench and Codex workflow: multi-Storefront research, rank history, Apple Ads, guarded App Store Connect sync, MCP, metadata/screenshot/app localization, hardcoded Swift UI scans, rendering, preflight, pricing plans, and a demo.",
     "developerName": "Tudor Iustin",
     "category": "Productivity",
     "capabilities": [

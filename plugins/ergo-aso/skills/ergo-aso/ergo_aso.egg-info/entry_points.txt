@@ -1,0 +1,2 @@
+[console_scripts]
+ergo-aso = ergo_aso.cli:main

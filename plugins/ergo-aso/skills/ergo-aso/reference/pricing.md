@@ -5,6 +5,27 @@ you ~175 territories; charging a US price everywhere leaves most of the world
 unable to buy. This phase asks the user which model they want, then applies it
 via the ASC API and **verifies by reading prices back**.
 
+## Executable plan before any write
+
+Build the full territory plan locally from an exported discrete price-point
+catalog and a current factor table:
+
+```bash
+ergo-aso pricing plan \
+  --price-points price-points.csv \
+  --model gni \
+  --gni gni.csv \
+  --write
+```
+
+The price-point export needs territory/product/currency/equalized_price/
+price_point_id/customer_price. The planner chooses the nearest discrete point
+in log-relative distance, reports deviation, and skips markets whose nearest
+point exceeds `--max-deviation-pct` or whose factor is missing. It writes only
+`.ergo-aso/pricing/<model>-latest.json/.csv`; it does not call App Store
+Connect. Review every planned/skipped row and input freshness before performing
+the controlled ASC writes and read-back checks below.
+
 ## Step 1 — Ask the user which model (ask in chat)
 
 1. **One price everywhere (Apple equalized)** — set the US base price; Apple
@@ -33,7 +54,7 @@ via the ASC API and **verifies by reading prices back**.
 Also confirm: does the model apply to the app price, subscriptions, lifetime
 IAPs, or all three? (Usually all paid products together.)
 
-## Step 2 — Mechanics (ASC API, via `scripts/asc.rb`)
+## Step 2 — Mechanics (ASC API, via guarded `ergo-aso asc`)
 
 - **App price**: `POST /v1/appPriceSchedules` with a base-territory (USA)
   price point; manual per-territory prices go into the same schedule.

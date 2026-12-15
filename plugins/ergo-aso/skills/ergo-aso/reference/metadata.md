@@ -50,12 +50,21 @@ already over ~22 chars as a translation-length risk before generating.
 ### 1. Get the en-US source
 
 If the app is already live, pull the live listing (source of truth) rather
-than trusting local files: `ruby scripts/asc.rb GET
-'/v1/apps/<id>/appStoreVersions?limit=1'` → version localizations, or
+than trusting local files: `ergo-aso asc pull-metadata --app-id <id> --write`
+merges the preferred pre-release appInfo and newest version localizations into
+fastlane with backups (preview first by omitting `--write`), or use
 `fastlane deliver download_metadata`. If this is a new app, write en-US fresh
 from the phase-1 keyword table: name = main keyword + brand
 (`Calorie Tracker — Glow Up`), subtitle = second keyword, keyword field = the
 approved list.
+
+After local audit and explicit user approval, preview remote metadata changes
+with `ergo-aso asc push-metadata --app-id <id> --json`, then execute with
+`--apply`. The guarded push updates only existing appInfo/version localization
+resources, checks local limits, and fetches fresh remote state to verify every
+intended field. Never use it to bypass the new-version rules: name, subtitle,
+keywords, and description generally require a new app version; promotional
+text can update in place.
 
 ### 2. Source analysis — BEFORE any translation
 
@@ -82,6 +91,55 @@ produced per the configured engine), emit all `<locale>/<field>.txt` files,
 and print per-locale char counts as it writes. Never serialize behind a
 single-language pilot; never pause for a per-language human review unless the
 user asked for one.
+
+For the en-US source allocation, use the executable planner before writing by
+hand:
+
+```bash
+ergo-aso plan --current
+ergo-aso plan --write
+ergo-aso audit metadata --source-locale en-US
+```
+
+`plan` assigns the strongest eligible phrases to name/subtitle and packs only
+non-duplicating, relevant phrases into the remaining 100-character keyword
+budget. It leaves space empty rather than filling it with low-fit noise.
+`--min-fit` changes the explicit relevance threshold. Read `assignments` and
+`decisions` from `ergo-aso plan --json`; do not override a deliberate exclusion
+merely to consume characters. The planner is deterministic for en-US planning;
+per-market research and localized meaning still follow the rules below.
+
+When the app already has fastlane metadata, run `ergo-aso plan --current`
+before accepting a change. `current_listing` shows:
+
+- coverage of measured/prioritized snapshot terms before and after;
+- `newly_covered` and `no_longer_covered` terms;
+- `changed_fields`;
+- `top_uncovered_after_proposal`;
+- the concrete current and proposed field text.
+
+A positive coverage delta is evidence for review, not permission to overwrite.
+Inspect terms that would be lost and confirm brand/positioning intent before
+using `--write --force`.
+
+When the selected translation engine is DeepSeek or an OpenAI-compatible API,
+run the executable localization preview instead of hand-executing requests:
+
+```bash
+ergo-aso translate --locale de-DE,fr-FR,ja
+ergo-aso translate --locale de-DE,fr-FR,ja --write
+```
+
+The command reads the source fastlane files, runs independent per-locale
+requests, and validates limits, URLs/emails/placeholders, numbers, product
+names, and keyword syntax. `--write` is batch-atomic by default: any failed
+locale means zero target files are written. Do not add `--partial` unless the
+user explicitly accepts partial completion. Existing different target files
+require `--force`. A glossary JSON can pass domain sense or locale-specific
+renderings with `--glossary`.
+
+If the configured engine is Codex (or the user chose Codex translation), use
+the generation workflow below rather than sending listing text to another API.
 
 **Name/subtitle rules per script family:**
 
@@ -115,6 +173,13 @@ Check every generated file; fix and re-check what fails; report findings:
 - brand shape: BrandWord present and correctly kept/transliterated;
 - spot-check the hard scripts (CJK, RTL, Indic) plus any locale the user
   reads.
+
+Run `ergo-aso audit metadata --source-locale en-US --json` as the mechanical
+layer of this review. It enforces limits, field presence, duplicate surface
+words, comma syntax, Apple product-name placement, same-as-source bodies, and
+byte-identical URLs/emails/format specifiers across locales. Treat its report
+as necessary but not sufficient: it cannot prove semantic accuracy, register,
+or cultural fit, so the hard-script spot-checks above still apply.
 
 ### 5. Upload with `deliver`
 

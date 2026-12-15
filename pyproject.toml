@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ergo-aso"
+version = "2.0.1"
+description = "Local-first App Store Optimization research, planning, and verification."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Tudor Iustin" }]
+keywords = ["aso", "app-store", "ios", "localization", "codex"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Build Tools",
+]
+
+[project.scripts]
+ergo-aso = "ergo_aso.cli:main"
+
+[tool.setuptools.package-dir]
+"" = "plugins/ergo-aso/skills/ergo-aso"
+
+[tool.setuptools.packages.find]
+where = ["plugins/ergo-aso/skills/ergo-aso"]
+include = ["ergo_aso*"]
+

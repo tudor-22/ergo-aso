@@ -112,6 +112,87 @@ the *concepts* and say plainly that those locales are unverified.
   separately from the bare term, so "apple watch calorie tracker" and
   "calorie tracker" are two distinct bets.
 
+## Executable baseline — start here
+
+Before asking for provider data or doing manual lookups, build the free,
+reproducible baseline:
+
+```bash
+ergo-aso init --app-id "<own app id>" --brand "<brand>" \
+  --concept "<app concept plus close synonyms>" --country us \
+  --seed "<core phrase>" --seed "<close synonym>"
+ergo-aso research --competitor-id "<close competitor id>" --competitor-id "<another>"
+ergo-aso report --format json
+```
+
+Run several markets with `ergo-aso research --countries us,gb,de`; query a
+specific market with `ergo-aso report --country gb`. Keep each Storefront's
+evidence separate because search vocabulary and ranking differ by market.
+
+The run expands seeds through Apple's public autocomplete, inspects Store
+search results, ranks the visible competition, detects the app's own rank, and
+stores the snapshot in `.ergo-aso/state.sqlite3`. Re-running records history.
+Pass several seeds and a concept line containing close synonyms: lexical
+relevance deliberately gives unrelated-looking phrases a low fit score because
+public signals cannot infer semantic relevance.
+
+This baseline is useful for discovery and triage, but its `public-signals`
+confidence is deliberately separate from **measured** demand. When Astro or
+another provider supplies popularity/difficulty, export or normalize it to
+CSV/JSON and import it:
+
+```bash
+ergo-aso metrics import provider-export.csv --source astro
+ergo-aso report --format json
+```
+
+Ergo re-scores the same snapshot, changes confidence to `measured`/`mixed`,
+and keeps every source in the local history. Never copy provider numbers into
+free-text notes when the importer can preserve them.
+
+To refresh only the exact keyword set already in a snapshot without repeating
+autocomplete/competitor discovery:
+
+```bash
+ergo-aso track --country us --run <optional-run-id> --json
+ergo-aso diff --through us
+```
+
+Tracking creates a new run, preserves previous autocomplete evidence, copies
+measured provider metrics forward with provenance, and records visible public
+search-rank changes. Use `--result-limit` deliberately: an app outside that
+search depth is recorded as absent, not inferred.
+
+If the user has an Apple Ads API user, prefer the built-in first-party
+connector for measured relative popularity before asking them to export from a
+third party:
+
+```bash
+ergo-aso ads accounts
+ergo-aso ads suggest --app-id "<own app id>" --country us \
+  --term "habit tracker" --term "routine planner"
+ergo-aso report --format json
+```
+
+`ads suggest` uses Apple's country-scoped keyword-suggestion endpoint and
+imports Apple's 0–100 relative popularity. It does not supply a difficulty
+score, so new imports are `mixed`, never falsely labeled fully measured.
+`ads lookup` can check exact phrases, but Apple's exact-phrase contract has no
+Storefront filter; keep its scope warning visible.
+
+When no seeds or owned-app suggestions are available, use Apple's country/genre
+Insights instead:
+
+```bash
+ergo-aso ads insights --country us --genre PRODUCTIVITY_UTILITIES --period month --limit 500
+```
+
+The default is the latest complete UTC month; `--period week` uses the latest
+complete Sunday–Saturday period. The imported demand value is Apple's
+country-wide `searchPopularity1to100`. Let the project's concept/fit threshold
+remove high-volume but irrelevant terms instead of blindly taking the top of a
+genre chart.
+
 ## Workflow with Astro (keyword_source: astro)
 
 1. Work inside the app's existing entry, or create a **temporary folder/tag**
@@ -129,13 +210,18 @@ the *concepts* and say plainly that those locales are unverified.
 
 ## Workflow without a data tool (keyword_source: none)
 
-1. Candidates from: Apple search autosuggest (type the concept, note the
-   completions — they're ordered by real volume), competitor names/subtitles
-   on the storefront, and the user's own understanding of the niche.
-2. Apply rule 3 (intent) — it needs no tool.
-3. State clearly which choices are data-backed (autosuggest order is weak but
-   real evidence) and which are judgment calls. Recommend validating the main
-   keyword with a real tool before committing the app *name* to it.
+1. Run `ergo-aso research` with several seeds and the closest competitor IDs.
+   The CLI collects Apple autocomplete, competitor names/subtitles, Store
+   results, rating barriers, saturation, and the app's visible rank into one
+   local snapshot.
+2. Treat its `public-signals` demand as a **phrasing/priority signal**, not
+   volume. Autocomplete order is evidence that Apple recognizes a phrase; it is
+   not Apple Ads popularity.
+3. Apply rule 3 (intent) using your understanding of the product. Remove
+   adjacent-intent candidates even when their public-signal score is high.
+4. State clearly which choices are measured and which are judgment calls.
+   Recommend importing a real keyword tool's popularity/difficulty before
+   committing the app *name* to a bet.
 
 ## Output of this phase
 

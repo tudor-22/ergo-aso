@@ -61,6 +61,23 @@ device; iPhone and iPad may differ.
   renderer's fit log + spot-checks of CJK / RTL / Indic. No per-language
   human gate unless the user asks.
 
+When `translation.engine` is DeepSeek/OpenAI-compatible, use the executable
+heading localizer before rendering:
+
+```bash
+ergo-aso localize headings headings.json \
+  --source-locale en-US --locale de-DE,fr-FR,ja
+ergo-aso localize headings headings.json \
+  --source-locale en-US --locale de-DE,fr-FR,ja --write
+```
+
+It preserves screenshot order and existing locale arrays, supplies brand and
+glossary context, validates placeholders/numbers/line breaks/Apple product
+names and renderer length, then writes atomically with a backup. Existing
+locales require explicit `--replace-existing` and matching heading counts.
+After writing, run the renderer below and read its fit log; a translation that
+passes structural validation can still be too long typographically.
+
 ## Rendering
 
 One-time setup (check_setup.sh verifies): in `renderer/` run
@@ -72,6 +89,20 @@ node render.js <project-dir>                # all locales, all devices
 node render.js <project-dir> iphone         # one device
 node render.js <project-dir> iphone de-DE   # one device+locale — fast iteration
 ```
+
+Prefer the guarded CLI wrapper for normal runs and CI:
+
+```bash
+ergo-aso render screenshots <project-dir>
+ergo-aso render screenshots <project-dir> --device iphone --locale de-DE
+ergo-aso render screenshots <project-dir> --fail-on-shrink --json
+```
+
+It validates headings/app colors, contiguous background numbering, PNG
+signature and dimensions, selected devices/locales, and heading counts before
+starting Node. It parses every fit-log row into structured JSON and aggregates
+`shrunk` warnings. Do not ignore validation failures by bypassing the wrapper
+unless actively debugging the renderer itself.
 
 Output: `<project-dir>/out/<locale>/<device>_N.png`. The fit log prints the
 final font size and line count per image and flags anything that shrank —

@@ -11,6 +11,19 @@ the app blocked on something nobody mentioned. Two rules:
 > STEPS REMAINING" list.** An item you didn't do is reported FAILED or
 > MANUAL — never omitted.
 
+Before changing App Store Connect state, run:
+
+```bash
+ergo-aso preflight --locale <selected,locales> --output preflight.md
+```
+
+Preflight is read-only. It combines research provenance, deterministic
+metadata audit, selected locale coverage, screenshot heading/rendered-output
+coverage, String Catalog gaps, planner opportunities, and the manual-steps
+list. Treat its `FAIL` items as blockers to investigate, `WARN` items as
+explicit review decisions, and its automated `PASS` as local structural
+readiness only—not Apple approval or proof of translation quality.
+
 ## The checklist
 
 **[api]** = set it AND read it back. **[manual]** = the API can't; goes in the

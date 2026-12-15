@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Ergo ASO is an open-source, local-first App Store Optimization workbench with research, rank history, localization, rendering, preflight, pricing plans, and guarded App Store Connect sync.">
+<title>Ergo ASO — local-first App Store Optimization</title>
+<style>
+:root{--navy:#0d1d38;--navy2:#143563;--blue:#176bd6;--cyan:#08a0b7;--ink:#12213a;--muted:#60708a;--paper:#f4f7fb;--line:#dce4ef;--green:#0c8965;--amber:#a96400}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:inherit}
+.wrap{max-width:1120px;margin:auto;padding:0 24px}.hero{background:radial-gradient(circle at 82% 16%,#0b8296 0,transparent 34%),linear-gradient(135deg,#0b1830,#113a72 64%,#0c6079);color:white;padding:22px 0 118px}.nav{display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{font-weight:780;font-size:19px;letter-spacing:-.02em}.nav a{text-decoration:none;color:#e9f2ff;margin-left:22px;font-size:14px}.nav .cta{display:inline-block;background:#fff;color:#12335f;padding:8px 14px;border-radius:10px;font-weight:700}
+.hero-grid{display:grid;grid-template-columns:1.13fr .87fr;gap:52px;align-items:center;padding-top:72px}.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#89d9eb;font-weight:750}.hero h1{font-size:clamp(42px,6vw,72px);line-height:1.02;letter-spacing:-.045em;margin:13px 0 20px}.hero h1 span{color:#8be2ee}.lead{font-size:19px;line-height:1.55;color:#d7e5f8;max-width:650px;margin:0}.actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:29px}.btn{padding:12px 17px;border-radius:11px;text-decoration:none;font-weight:720;border:1px solid rgba(255,255,255,.24)}.btn.primary{background:#fff;color:#12335f;border-color:#fff}.btn.ghost{background:rgba(255,255,255,.08)}
+.terminal{background:#091426;border:1px solid rgba(143,205,226,.25);border-radius:18px;box-shadow:0 25px 70px rgba(0,0,0,.28);overflow:hidden;transform:rotate(1deg)}.termbar{display:flex;gap:7px;padding:13px 15px;border-bottom:1px solid rgba(255,255,255,.08)}.dot{width:10px;height:10px;border-radius:50%;background:#49617e}.terminal pre{margin:0;padding:22px;color:#c8d7eb;font:13px/1.75 ui-monospace,SFMono-Regular,Menlo,monospace;overflow:auto}.terminal .c{color:#69d8e7}.terminal .g{color:#77d5aa}.terminal .y{color:#f4c96b}.badge-line{display:flex;gap:8px;flex-wrap:wrap;margin-top:25px}.hero .pill{font-size:12px;padding:5px 9px;border:1px solid rgba(255,255,255,.18);border-radius:999px;color:#dbe8fa;background:rgba(255,255,255,.06)}
+.lift{background:var(--paper);border-radius:28px 28px 0 0;margin-top:-48px;position:relative;padding:22px 0 76px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:19px 20px;box-shadow:0 12px 34px rgba(20,44,80,.06)}.stat strong{display:block;font-size:29px;letter-spacing:-.03em}.stat span{font-size:13px;color:var(--muted)}
+section{padding-top:72px}.kicker{color:var(--blue);font-size:12px;text-transform:uppercase;letter-spacing:.12em;font-weight:780}.title{font-size:clamp(30px,4vw,46px);line-height:1.1;letter-spacing:-.035em;margin:8px 0 12px}.sub{color:var(--muted);max-width:720px;font-size:17px;margin:0}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:30px}.card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:22px;box-shadow:0 10px 30px rgba(20,44,80,.045)}.card .icon{width:38px;height:38px;border-radius:11px;background:#e5f2ff;color:var(--blue);display:grid;place-items:center;font-weight:800;margin-bottom:14px}.card h3{margin:0 0 7px;font-size:18px}.card p{margin:0;color:var(--muted);font-size:14.5px}
+.demo{display:grid;grid-template-columns:.9fr 1.1fr;gap:28px;align-items:center;margin-top:30px}.demo-box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px}.demo pre{background:#0c1b32;color:#d4e3f6;padding:18px;border-radius:13px;overflow:auto;font:13px/1.7 ui-monospace,Menlo,monospace}.demo ol{padding-left:22px;color:var(--muted)}.demo li{margin:8px 0}.callout{border-left:4px solid var(--amber);background:#fff7e5;border-radius:10px;padding:14px 16px;color:#694400;font-size:14px}
+.compare{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:17px;margin-top:28px}.compare table{border-collapse:collapse;width:100%;min-width:760px}.compare th,.compare td{padding:13px 17px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.compare th{background:#edf3fa;color:#3c4d68;font-size:13px}.compare td{font-size:14.5px}.compare tr:last-child td{border-bottom:0}.yes{color:var(--green);font-weight:750}.partial{color:var(--amber);font-weight:700}
+.workflow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:30px}.step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}.step b{display:block;font-size:13px;color:var(--blue);margin-bottom:5px}.step span{font-size:13px;color:var(--muted)}
+.band{background:var(--navy);color:white;margin-top:70px;padding:70px 0}.band .kicker{color:#7bdbee}.band .title{color:#fff}.band .sub{color:#bdcee5}.band .card{background:#132949;border-color:#27466e;box-shadow:none}.band .card p{color:#b9cbe3}.band .card .icon{background:#1c446f;color:#80e0ee}
+footer{padding:38px 0 50px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.footer-links a{margin-left:18px;text-decoration:none}
+@media(max-width:900px){.hero-grid,.demo{grid-template-columns:1fr}.terminal{transform:none}.stats,.cards{grid-template-columns:repeat(2,1fr)}.workflow{grid-template-columns:repeat(2,1fr)}.nav .links{display:none}}@media(max-width:560px){.wrap{padding:0 16px}.stats,.cards,.workflow{grid-template-columns:1fr}.hero{padding-bottom:95px}.hero-grid{padding-top:48px}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <nav class="nav"><div class="brand">Ergo ASO</div><div class="links"><a href="#workflow">Workflow</a><a href="#demo">Demo</a><a href="#compare">Compare</a><a class="cta" href="https://github.com/tudor-22/ergo-aso">View on GitHub</a></div></nav>
+    <div class="hero-grid">
+      <div><div class="eyebrow">Open source · local first · agent ready</div><h1>App Store Optimization that <span>finishes the work.</span></h1><p class="lead">Research keywords, localize listings and app strings, render screenshots, model worldwide prices, preflight a release, and sync App Store Connect with explicit apply/read-back safeguards—all from one transparent local workspace.</p><div class="actions"><a class="btn primary" href="#demo">Try the offline demo</a><a class="btn ghost" href="https://github.com/tudor-22/ergo-aso#readme">Read the docs</a></div><div class="badge-line"><span class="pill">No SaaS required to start</span><span class="pill">Apache-2.0</span><span class="pill">21 MCP tools</span><span class="pill">120+ automated tests</span></div></div>
+      <div class="terminal"><div class="termbar"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div><pre><span class="c">$</span> ergo-aso demo ./glow-up
+
+<span class="g">✓</span> 3 localized listing sets
+<span class="g">✓</span> screenshot assets + String Catalog
+<span class="g">✓</span> pricing inputs + preflight
+<span class="g">✓</span> offline dashboard generated
+
+<span class="c">$</span> ergo-aso --dir glow-up plan --current
+<span class="y">Name</span>      Calorie Tracker — Glow Up
+<span class="y">Subtitle</span>  Macro Counter
+<span class="y">Coverage</span>  0.0 → 279.3 (+279.3)
+
+<span class="c">$</span> ergo-aso --dir glow-up preflight \
+    --locale en-US,de-DE,es-ES</pre></div>
+    </div>
+  </div>
+</header>
+<main class="lift">
+  <div class="wrap">
+    <div class="stats"><div class="stat"><strong>1</strong><span>local source of truth</span></div><div class="stat"><strong>0</strong><span>paid data accounts required to start</span></div><div class="stat"><strong>21</strong><span>local MCP tools for agents</span></div><div class="stat"><strong>120+</strong><span>automated tests passing</span></div></div>
+
+    <section id="workflow"><div class="kicker">Full funnel</div><h2 class="title">One workflow, not five disconnected tools.</h2><p class="sub">Ergo keeps evidence, decisions, files, and verification in one project workspace. Every score carries its provenance, and every write has a preview and a read-back.</p>
+      <div class="cards">
+        <article class="card"><div class="icon">R</div><h3>Research with honest labels</h3><p>Public Store signals are labeled <code>public-signals</code>. First-party Apple Ads popularity or imported provider data becomes <code>measured</code>/<code>mixed</code>; the label never lies.</p></article>
+        <article class="card"><div class="icon">T</div><h3>Repeat rank tracking</h3><p>Refresh exact snapshot keywords, carry measured metrics forward, and inspect opportunity plus visible-rank history over time.</p></article>
+        <article class="card"><div class="icon">L</div><h3>Localization with guardrails</h3><p>Translate listing metadata, screenshot headings, and missing Xcode String Catalog values with protected atoms, limits, previews, backups, and atomic merges.</p></article>
+        <article class="card"><div class="icon">P</div><h3>Deterministic metadata plans</h3><p>Allocate name, subtitle, and keyword space within Apple limits. Compare against the existing listing and explain why every candidate was selected or rejected.</p></article>
+        <article class="card"><div class="icon">$</div><h3>Worldwide pricing plans</h3><p>Combine exported discrete price points with uniform, GNI, Big Mac, or Netflix ratios. Report deviations and skips instead of forcing misleading prices.</p></article>
+        <article class="card"><div class="icon">✓</div><h3>Guarded release operations</h3><p>Pull remote metadata, dry-run PATCH plans, require explicit apply, fetch fresh read-back state, and show every remaining manual App Review step.</p></article>
+      </div>
+    </section>
+
+    <section id="demo"><div class="kicker">No credentials needed</div><h2 class="title">Evaluate the whole workflow in one command.</h2><div class="demo"><div><p class="sub">The demo creates a clearly labeled synthetic workspace with research, three locales, metadata, screenshot assets, a String Catalog, pricing inputs, dashboard, and preflight reports.</p><div class="callout"><strong>Synthetic by design.</strong> Demo numbers are fixtures for exploring the workflow—not real market evidence and never presented as such.</div></div><div class="demo-box"><pre>git clone https://github.com/tudor-22/ergo-aso.git
+cd ergo-aso
+./install.sh
+ergo-aso demo ./ergo-aso-demo
+open ergo-aso-demo/ergo-aso-report.html</pre><ol><li>Inspect sortable keyword evidence and provenance.</li><li>Explore the metadata allocation and coverage gain.</li><li>Run pricing and preflight on the generated workspace.</li><li>Open the MCP server from Codex or another AI client.</li></ol></div></div>
+    </section>
+
+    <section id="compare"><div class="kicker">Different by design</div><h2 class="title">Research is the beginning—not the product boundary.</h2><p class="sub">Keyword dashboards answer “what do people search?” Ergo also carries those decisions into the listing, app strings, screenshots, prices, remote sync, and release readiness.</p>
+      <div class="compare"><table><thead><tr><th>Capability</th><th>Typical keyword dashboard</th><th>Ergo ASO</th></tr></thead><tbody>
+        <tr><td>Keyword evidence</td><td>Vendor proprietary metrics, subscription required</td><td>Public baseline + Apple Ads + portable provider imports</td></tr>
+        <tr><td>Metric provenance</td><td>Usually vendor-defined score</td><td><span class="yes">Explicit measured / mixed / public-signals labels</span></td></tr>
+        <tr><td>Rank history</td><td>Yes</td><td><span class="yes">Yes, local SQLite + dashboard drawers</span></td></tr>
+        <tr><td>Metadata allocation</td><td>Recommendations</td><td><span class="yes">Deterministic plan + current-listing coverage diff</span></td></tr>
+        <tr><td>Listing and app localization</td><td>Limited or separate tools</td><td><span class="yes">Validated batch workflows with backups</span></td></tr>
+        <tr><td>Screenshot rendering</td><td>Usually separate</td><td><span class="yes">Bundled Playwright renderer + fit audit</span></td></tr>
+        <tr><td>Worldwide price plans</td><td>Usually separate</td><td><span class="yes">Reproducible discrete-point planning</span></td></tr>
+        <tr><td>Remote sync</td><td>Rare/read-only</td><td><span class="yes">Pull, dry-run diff, explicit apply, fresh read-back</span></td></tr>
+        <tr><td>Agent access</td><td>Limited/vendor-controlled</td><td><span class="yes">CLI + offline dashboard + local MCP</span></td></tr>
+        <tr><td>Source and data portability</td><td>Proprietary SaaS</td><td><span class="yes">Apache-2.0, local SQLite, CSV/TSV/JSON</span></td></tr>
+      </tbody></table></div>
+    </section>
+
+    <section><div class="kicker">Release pipeline</div><h2 class="title">Preview first. Verify always.</h2><div class="workflow"><div class="step"><b>01 Pull</b><span>Read live/current App Store Connect truth into a local snapshot.</span></div><div class="step"><b>02 Plan</b><span>Allocate terms and compare current coverage.</span></div><div class="step"><b>03 Localize</b><span>Validate metadata, headings, and String Catalog values.</span></div><div class="step"><b>04 Render</b><span>Check inputs, render, and parse shrink warnings.</span></div><div class="step"><b>05 Verify</b><span>Preflight local artifacts; explicitly push and read back.</span></div></div></section>
+  </div>
+
+  <div class="band"><div class="wrap"><div class="kicker">Built for humans and agents</div><h2 class="title">The same evidence in your terminal, browser, and MCP client.</h2><p class="sub">One local SQLite workspace powers the CLI, the self-contained HTML report, and a stdio MCP server. No hosted service sits between you and your project.</p>
+    <div class="cards"><article class="card"><h3>Local-first</h3><p>Reports make no network requests. Remote writes are dry-run until apply. Backups and atomic renames protect local files.</p></article><article class="card"><h3>Explainable</h3><p>Score formulas, confidence labels, selection reasons, pricing factors, and verification mismatches are inspectable.</p></article><article class="card"><h3>Portable</h3><p>Bring data from any provider through CSV/TSV/JSON. Export reports as JSON or CSV. Keep state on your machine.</p></article></div>
+  </div></div>
+</main>
+<footer class="wrap"><div>Ergo ASO · Apache-2.0 · Built by Tudor Iustin</div><div class="footer-links"><a href="https://github.com/tudor-22/ergo-aso#readme">Documentation</a><a href="https://github.com/tudor-22/ergo-aso/releases">Releases</a><a href="https://github.com/tudor-22/ergo-aso/issues">Issues</a></div></footer>
+</body>
+</html>
+

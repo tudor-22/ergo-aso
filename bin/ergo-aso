@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SKILL="$ROOT/plugins/ergo-aso/skills/ergo-aso"
+PYTHONPATH="$SKILL${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m ergo_aso "$@"
+

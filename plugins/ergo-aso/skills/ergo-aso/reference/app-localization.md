@@ -20,6 +20,35 @@ Inspect the project before proposing anything:
 Judge "translated" by **value ≠ key**, never by "key exists" — a seeded
 `"Statistics" = "Statistics";` in 30 locales is coverage, not translation.
 
+When the project uses Xcode String Catalogs (`.xcstrings`) and the configured
+engine is DeepSeek/OpenAI-compatible, use the executable top-up workflow before
+manual editing:
+
+```bash
+ergo-aso localize xcstrings MyApp --locale de,fr,ja
+ergo-aso localize xcstrings MyApp --locale de,fr,ja --write
+```
+
+It translates only missing `stringUnit` values, preserves all existing
+translations and catalog metadata, validates format placeholders/line
+breaks/numbers/protected atoms, and creates a backup before an atomic merge.
+Entries with plural/device `variations` are reported as skipped and must follow
+the manual/bootstrap workflow below. `--repair-identical` explicitly repairs
+seeded values equal to source; `--partial` is never implicit. Preview first and
+read every skipped/error entry.
+
+Existing shipped values can be checked without modifying the catalog:
+
+```bash
+ergo-aso audit xcstrings MyApp --json
+ergo-aso audit xcstrings MyApp --strict
+```
+
+This reports protected placeholder/atom/line-break corruption and
+same-as-source warnings, while skipping variations. Run it after any manual
+merge and before building; it complements, but does not replace, the semantic
+and script spot-checks in the detector suite.
+
 ## Locale set
 
 Reuse the set chosen in phase 2, mapped to in-app codes (in-app uses bare
@@ -28,6 +57,17 @@ not `nl-NL`; Chinese stays `zh-Hans`/`zh-Hant`). The store listing promising
 50 languages while the app speaks one is a bad look in reviews — align them.
 
 ## Bootstrap (zero-state projects)
+
+Before wrapping literals, run the conservative read-only scanner:
+
+```bash
+ergo-aso localize scan-swift MyApp --json
+```
+
+It locates direct string-literal arguments at common SwiftUI/UIKit call sites,
+skips symbols/resource identifiers and comments, and separates interpolated
+strings that need manual format-string conversion. Review its findings against
+the brand/technical-literal decisions below; the scanner never edits source.
 
 1. **Prefer the project's native mechanism.** On modern Xcode that's a String
    Catalog (`Localizable.xcstrings`); the classic `<locale>.lproj/

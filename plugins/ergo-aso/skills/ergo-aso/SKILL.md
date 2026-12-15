@@ -14,6 +14,68 @@ one the user asked for. Each phase has a reference file with the full rules —
 **read the reference file before starting a phase**; this page is the map, not
 the territory.
 
+## Executable-first rule
+
+The skill ships a local research and validation CLI. Prefer its deterministic
+output to ad-hoc scraping, scoring in chat, or hand-counting characters:
+
+```bash
+ergo-aso --version
+ergo-aso init --app-id <id> --brand "<brand>" --concept "<what the app is>" \
+  --country us --seed "<core search phrase>"
+ergo-aso research
+ergo-aso research --countries us,gb,de
+ergo-aso report --format json
+ergo-aso diff
+ergo-aso plan --current
+ergo-aso plan --write
+ergo-aso translate --locale de-DE,fr-FR,ja
+ergo-aso localize xcstrings MyApp --locale de,fr,ja
+ergo-aso localize headings headings.json --locale de-DE,fr-FR,ja
+ergo-aso preflight --locale en-US,de-DE,fr-FR
+ergo-aso pricing plan --price-points points.csv --model gni --gni gni.csv --write
+ergo-aso render screenshots MyApp --locale de-DE
+ergo-aso dashboard
+ergo-aso audit metadata
+```
+
+If `ergo-aso` is not on PATH, the installer places it in
+`~/.local/bin/ergo-aso`. From a marketplace install without that wrapper, run
+`scripts/ergo-aso` relative to this skill directory; it is self-contained.
+
+The CLI labels the provenance and strength of every score:
+
+- **measured** — the user supplied both popularity and difficulty from Apple Ads,
+  Astro, or another ASO provider;
+- **mixed** — only one of those two measurements was supplied;
+- **public-signals** — Ergo used only Apple's public autocomplete position,
+  Store search results, rating counts, and any visible own-app rank. This is
+  prioritization evidence, **not measured demand**. Never describe it as search
+  volume or Apple Ads popularity.
+
+Local state lives in the project's `.ergo-aso/` directory (automatically
+ignored by Git). It is a SQLite snapshot history, so repeated research runs
+track rank evidence over time. Import provider measurements with
+`ergo-aso metrics import <file.csv|file.json> --source <provider>` rather than
+copying numbers into prompts.
+
+Use `ergo-aso research --countries us,gb,de` for a multi-market pass. Each
+Storefront is saved as a separate snapshot with its own history; never merge
+different markets' ranks into one score.
+
+For a visual review, run `ergo-aso dashboard` and open the generated
+`ergo-aso-report.html`. It is self-contained and offline. Other AI clients can
+use the same project through `ergo-aso --dir <project> mcp serve`. The stdio
+server exposes project summary, research, opportunities, metric import,
+metadata planning, audit, and keyword history tools without opening a port.
+Planning is read-only unless the client explicitly requests `write: true`.
+
+When `translation.engine` is `deepseek` or `openai`, prefer the executable
+`ergo-aso translate --locale ...` preview. It runs locale jobs concurrently,
+validates hard limits, protected atoms/numbers/product names, and writes no
+target files unless `--write` is explicit. If the engine is `codex`, or the
+user requested Codex itself, continue using the batched Codex workflow below.
+
 | Phase | Does | Reference |
 |---|---|---|
 | 0 SETUP | one-time wizard: ASC API key, translation engine, data source | below |
@@ -52,7 +114,7 @@ Integrations → App Store Connect API → Team Keys → **Generate API Key**, r
 }
 ```
 
-- Verify with `ruby scripts/asc.rb GET '/v1/apps?limit=1'` → must print `HTTP 200`.
+- Verify with `ergo-aso asc status --json` → `authenticated` must be `true`.
 
 **Security is non-negotiable:** the key lives in `~/.ergo-aso/`, never inside
 any project directory, never in a repo, never in a commit, never echoed to the
@@ -86,17 +148,28 @@ and it will do so 30 minutes into a cascade rather than up front
 **popularity** (search volume proxy), **difficulty**, and ideally "how many
 apps use this in their name/subtitle". Ask what the user has:
 
-- **Astro** (Mac ASO app) with its MCP server connected — best supported; the
-  reference file maps each step to Astro's tools.
+- **Apple Ads Platform API** — first-party measured relative popularity with
+  no ASO subscription. This is now built into Ergo: use `ergo-aso ads keygen`,
+  `ergo-aso ads configure`, `ergo-aso ads accounts`, then `ergo-aso ads
+  suggest`. Suggest queries are Storefront-scoped. With no seeds or app match,
+  `ergo-aso ads insights --country <code> --genre <APP_STORE_GENRE>` imports
+  Apple's top terms for that country and genre. Apple supplies popularity, not
+  difficulty, so results remain `mixed` until measured difficulty is imported.
+  Never ask for or echo the private key, generated client secret, or access
+  token.
+- **Astro** (Mac ASO app) with its MCP server connected — useful when the user
+  already has it; the reference file maps each step to Astro's tools.
 - **Another ASO tool** (AppFigures, Sensor Tower, Mobile Action, AppTweak…) —
   the method is identical; the user runs the lookups in their tool and pastes
   numbers when asked.
-- **No tool** — phase 1 still works but degrades honestly: Apple's own search
-  suggestions + competitor listings give the keyword *candidates*, and the
-  skill says plainly that popularity/difficulty calls are guesses. Recommend
-  getting a data tool before betting the app name on a keyword.
+- **No measured source** — phase 1 still works with the executable public
+  baseline, but labels it `public-signals`: autocomplete position and visible
+  competitor results prioritize candidates; they are not search volume.
+  Recommend `ads suggest` if the user has an Apple Ads account, or another
+  measured provider, before betting the app name on a keyword.
 
-Store the answer in config as `"keyword_source": "astro" | "manual" | "none"`.
+Store the answer in config as
+`"keyword_source": "apple_ads" | "astro" | "manual" | "none"`.
 
 ## Cross-phase laws
 
@@ -120,7 +193,9 @@ These hold in every phase; the reference files repeat them where they bite.
    file once; every follow-up question is answered from the file, never by
    re-sweeping because the analysis changed.
 5. **A 2xx is not verification.** After any write, GET the field back and
-   check the value. Report only what a read-back confirmed.
+   check the value. Report only what a read-back confirmed. Use `ergo-aso asc
+   request … --apply --verify-path …` (mutations are dry-run without
+   `--apply`; an omitted verify path is explicitly marked unverified).
 6. **Character limits are hard**: name 30, subtitle 30, keyword field 100,
    promotional text 170, description 4000. Validate after writing, per locale.
 7. **Some strings never localize**: Apple product names (iPhone, Apple Watch,
@@ -135,7 +210,9 @@ These hold in every phase; the reference files repeat them where they bite.
 ## Scripts and assets in this skill
 
 ```
-scripts/asc.rb          # minimal ASC API client — ruby asc.rb GET '/v1/apps'
+ergo_aso/               # local research, scoring, planning, history, and audit CLI
+ergo_aso/asc_api.py     # guarded Python ASC client with dry-run/read-back
+scripts/asc.rb          # legacy minimal Ruby ASC helper for compatibility
 scripts/check_setup.sh  # PASS/WARN/FAIL per prerequisite, with fix commands
 renderer/               # screenshot heading renderer (playwright + per-script fonts)
 renderer/fetch_fonts.sh # one-time ~55MB font download (DM Sans + Noto per script)
